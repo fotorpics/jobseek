@@ -40,6 +40,7 @@ _DOUBLE_ESCAPED_WHITESPACE_ENTITY_RE = re.compile(
     r"&amp;#(?:(?:x0*(?:9|a|d))|(?:0*(?:9|10|13)));",
     re.IGNORECASE,
 )
+_LOCATION_SENTINELS = frozenset({"unavailable", "not available", "n/a", "none", "null", "-"})
 
 _CDATA_WRAPPERS = (
     ("//<![CDATA[", "//]]>"),
@@ -258,6 +259,14 @@ def _clean_text(value: object) -> str | None:
     return text or None
 
 
+def _clean_location_component(value: object) -> str | None:
+    """Normalize a location part and discard common ATS placeholders."""
+    text = _clean_text(value)
+    if text is None or text.casefold() in _LOCATION_SENTINELS:
+        return None
+    return text
+
+
 def _extract_locations(
     posting: dict,
     *,
@@ -298,7 +307,7 @@ def _extract_locations(
                 if val:
                     if isinstance(val, dict):
                         val = val.get("name", "")
-                    text = _clean_text(val)
+                    text = _clean_location_component(val)
                     if text:
                         parts.append(text)
             if parts:
