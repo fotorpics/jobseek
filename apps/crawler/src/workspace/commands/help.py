@@ -1350,6 +1350,9 @@ dom — Link or Static Listing-Row Extraction (fallback)
     rich_rows      Optional static, single-page listing-row extraction:
                    {"row_selector": ".job", "link_selector": ".job-title a",
                     "location_selectors": [".job-location", ".job-country"]}
+                   Optional metadata_selectors maps stable row labels into
+                   discovered-job metadata for job_filter classification:
+                   {"metadata_selectors": {"opportunity_type": ".type"}}
                    Rows whose URL is stored directly on the row can instead use
                    {"row_selector": "tr[data-href]", "link_attr": "data-href",
                     "title_selector": "td.title",
